@@ -25,15 +25,17 @@ stdenv.mkDerivation {
   ];
   buildFlags = [ "all" ];
 
-  # Upstream's Makefile has no install target. Go through kbuild so the
-  # per-module certificate (.ko.cer) is installed next to the .ko, which
-  # nixpkgs' module aggregator requires.
-  installPhase = ''
-    runHook preInstall
-    make "''${makeFlags[@]}" -C ${kernel.dev}/lib/modules/${kernel.modDirVersion}/build \
-      M=$PWD INSTALL_MOD_PATH=$out modules_install
-    runHook postInstall
-  '';
+  # Upstream's Makefile has no install target. Call kbuild's modules_install
+  # directly: it signs the module with nixpkgs' kmodigest override and writes
+  # the .ko.cer certificate that aggregateModules expects.
+  installFlags = [
+    "-C"
+    "${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
+    "M=$(PWD)"
+    "INSTALL_MOD_PATH=${placeholder "out"}"
+    "DEPMOD=true"
+  ];
+  installTargets = [ "modules_install" ];
 
   meta = {
     description = "Per-process XCR0 and UMIP kernel module for Artitux";
