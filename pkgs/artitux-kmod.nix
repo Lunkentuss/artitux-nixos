@@ -25,10 +25,13 @@ stdenv.mkDerivation {
   ];
   buildFlags = [ "all" ];
 
+  # Upstream's Makefile has no install target. Go through kbuild so the
+  # per-module certificate (.ko.cer) is installed next to the .ko, which
+  # nixpkgs' module aggregator requires.
   installPhase = ''
     runHook preInstall
-    install -Dm644 artitux_kmod.ko \
-      $out/lib/modules/${kernel.modDirVersion}/extra/artitux_kmod.ko
+    make "''${makeFlags[@]}" -C ${kernel.dev}/lib/modules/${kernel.modDirVersion}/build \
+      M=$PWD INSTALL_MOD_PATH=$out modules_install
     runHook postInstall
   '';
 
