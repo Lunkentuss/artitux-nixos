@@ -8,7 +8,7 @@ Wine/Proton. Only `x86_64-linux` is supported.
 
 ```nix
 {
-  inputs.artitux.url = "github:YOUR_USER/artitux-nixos";
+  inputs.artitux.url = "github:Lunkentuss/artitux-nixos";
 
   outputs = { nixpkgs, artitux, ... }: {
     nixosConfigurations.host = nixpkgs.lib.nixosSystem {
